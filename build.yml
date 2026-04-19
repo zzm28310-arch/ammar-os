@@ -1,0 +1,48 @@
+name: Build Ammar OS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Update system
+      run: sudo apt update
+
+    - name: Install tools
+      run: |
+        sudo apt install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools
+
+    - name: Create Ubuntu system
+      run: |
+        sudo debootstrap --arch=amd64 jammy rootfs http://archive.ubuntu.com/ubuntu/
+
+    - name: Install desktop & tools
+      run: |
+        sudo chroot rootfs apt update
+        sudo chroot rootfs apt install -y xfce4 xfce4-goodies lightdm network-manager sudo neofetch htop git curl wget kali-tools-top10
+
+    - name: Set hostname
+      run: |
+        echo "ammar-os" | sudo tee rootfs/etc/hostname
+
+    - name: Enable neofetch
+      run: |
+        echo "neofetch" | sudo tee -a rootfs/etc/bash.bashrc
+
+    - name: Create ISO
+      run: |
+        sudo mksquashfs rootfs filesystem.squashfs -e boot
+        mkdir -p iso/boot/grub
+        cp filesystem.squashfs iso/
+        echo 'set timeout=5' > iso/boot/grub/grub.cfg
+        echo 'menuentry "Ammar OS" { linux /vmlinuz boot=live initrd=/initrd.img }' >> iso/boot/grub/grub.cfg
+        grub-mkrescue -o ammar-os.iso iso
+
+    - name: Upload ISO
+      uses: actions/upload-artifact@v4
+      with:
+        name: Ammar-OS
+        path: ammar-os.iso
