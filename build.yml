@@ -19,7 +19,7 @@ jobs:
       run: |
         sudo debootstrap --arch=amd64 jammy rootfs http://archive.ubuntu.com/ubuntu/
 
-    - name: Install desktop & tools
+    - name: Bootstrap system
       run: |
         sudo chroot rootfs apt update
         sudo chroot rootfs apt install -y xfce4 xfce4-goodies lightdm network-manager sudo neofetch htop git curl wget kali-tools-top10
